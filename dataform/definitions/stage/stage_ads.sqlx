@@ -1,0 +1,52 @@
+config {
+  type: "table",
+  schema: "producao_marketing_performance",
+  name: "stage_ads",
+  tags: ["stage"]
+}
+
+WITH base AS (
+  SELECT
+    UPPER(TRIM(campaign_id)) AS campaign_id,
+    UPPER(TRIM(platform)) AS platform,
+    SAFE_CAST(date AS DATE) AS date,
+    SAFE_CAST(impressions AS INT64) AS impressions,
+    SAFE_CAST(clicks AS INT64) AS clicks,
+    SAFE_CAST(conversions AS INT64) AS conversions,
+    SAFE_CAST(cost AS FLOAT64) AS cost
+  FROM `estudo-etl-481613.raw_marketing_performance.raw_ads`
+),
+
+validos AS (
+  SELECT *
+  FROM base
+  WHERE campaign_id IS NOT NULL
+    AND date IS NOT NULL
+    AND impressions IS NOT NULL
+    AND impressions >= 0
+    AND clicks >= 0
+    AND conversions >= 0
+    AND clicks <= impressions
+    AND conversions <= clicks
+),
+
+deduplicado AS (
+  SELECT *,
+         ROW_NUMBER() OVER (
+           PARTITION BY campaign_id, date
+           ORDER BY impressions DESC
+         ) AS rn
+  FROM validos
+)
+
+SELECT
+  campaign_id,
+  platform,
+  date,
+  impressions,
+  clicks,
+  conversions,
+  cost,
+  CURRENT_TIMESTAMP() AS dt_att
+FROM deduplicado
+WHERE rn = 1

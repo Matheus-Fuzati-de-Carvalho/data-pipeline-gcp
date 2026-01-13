@@ -1,0 +1,26 @@
+config {
+  type: "table",
+  schema: "producao_marketing_performance",
+  name: "mart",
+  tags: ["mart"]
+}
+
+SELECT
+  a.date,
+  c.campaign_name,
+
+  SUM(a.impressions) AS impressions,
+  SUM(a.clicks) AS clicks,
+  SUM(a.conversions) AS conversions,
+  SUM(a.cost) AS cost,
+
+  SAFE_DIVIDE(SUM(a.clicks), SUM(a.impressions)) AS ctr,
+  SAFE_DIVIDE(SUM(a.cost), NULLIF(SUM(a.conversions), 0)) AS cpa
+
+FROM ${ref("stage_ads")} a
+JOIN ${ref("stage_campanhas")} c
+  ON a.campaign_id = c.campaign_id
+
+GROUP BY
+  a.date,
+  c.campaign_name
