@@ -1,0 +1,149 @@
+# Data Pipeline on GCP (Event-Driven Architecture)
+
+Este projeto demonstra a construção de um pipeline de dados moderno, orientado a eventos, utilizando serviços gerenciados do Google Cloud Platform (GCP). O foco está em desacoplamento, escalabilidade, idempotência e qualidade de dados, simulando um cenário real de dados de marketing.
+
+---
+
+## Objetivo do Projeto
+
+Construir um pipeline que:
+
+- Ingesta dados de múltiplas fontes
+- Reaja automaticamente a eventos de atualização
+- Garanta qualidade e padronização dos dados
+- Entregue dados consolidados prontos para análise
+- Evite acoplamento rígido e dependência de agendamentos manuais
+
+Este projeto foi desenvolvido com foco em boas práticas de engenharia de dados e pode ser facilmente adaptado para ambientes produtivos.
+
+---
+
+## Arquitetura Geral
+
+Fluxo principal do pipeline:
+
+Cloud Scheduler  
+→ Cloud Run (Drive to GCS)  
+→ Eventarc (Cloud Storage – Object Finalized)  
+→ Cloud Run (GCS to BigQuery RAW)  
+→ Eventarc (BigQuery Audit Logs)  
+→ Cloud Run (Dataform Runner)  
+→ Dataform (Stage → Mart)
+
+Conceitos aplicados:
+- Arquitetura event-driven
+- Serviços stateless
+- Orquestração desacoplada
+- Separação clara entre camadas RAW, STAGE e MART
+
+---
+
+## Tecnologias Utilizadas
+
+- Cloud Run – serviços serverless para ingestão e orquestração
+- Cloud Scheduler – disparo inicial controlado
+- Eventarc – gatilhos baseados em eventos de GCS e BigQuery
+- Cloud Storage – camada intermediária de arquivos
+- BigQuery – armazenamento analítico
+- Dataform – transformação, modelagem e versionamento SQL
+- Git e GitHub – versionamento e portfólio
+
+---
+
+## Estrutura do Repositório
+
+data-pipeline-gcp/
+├─ cloud-run/
+│  ├─ drive-to-gcs/
+│  │  ├─ main.py
+│  │  └─ requirements.txt
+│  ├─ gcs-to-gbq/
+│  │  ├─ main.py
+│  │  └─ requirements.txt
+│  └─ dataform-runner/
+│     ├─ main.py
+│     └─ requirements.txt
+├─ dataform/
+│  ├─ dataform.json
+│  └─ definitions/
+│     ├─ stage/
+│     │  ├─ stage_ads.sqlx
+│     │  └─ stage_campanhas.sqlx
+│     └─ mart/
+│        └─ mart_marketing_performance.sqlx
+└─ README.md
+
+---
+
+## Camadas de Dados
+
+### RAW
+Camada de ingestão sem transformação, preservando o formato original dos dados.
+Tabelas:
+- raw_ads
+- raw_campanhas
+
+---
+
+### STAGE
+Camada de tratamento e qualidade de dados, responsável por:
+- Padronização de campos (UPPER, TRIM)
+- Conversões seguras de tipos (SAFE_CAST)
+- Remoção de duplicidades
+- Aplicação de regras básicas de validação de negócio
+
+Tabelas:
+- stage_ads
+- stage_campanhas
+
+---
+
+### MART
+Camada analítica consolidada, pronta para consumo por ferramentas de BI e análises.
+
+Principais métricas:
+- impressions
+- clicks
+- conversions
+- cost
+
+Dados agregados por data e campanha.
+
+Tabela:
+- mart_marketing_performance
+
+---
+
+## Segurança e Boas Práticas
+
+- Nenhuma credencial sensível é versionada no repositório
+- Valores sensíveis são injetados via variáveis de ambiente
+- Serviços utilizam service accounts dedicadas
+- Princípio do menor privilégio (least privilege)
+- Serviços Cloud Run são idempotentes
+
+---
+
+## Diferenciais Técnicos
+
+- Orquestração baseada em eventos, não em cron rígido
+- Serviços desacoplados e independentes
+- Uso do Dataform como motor de transformação e versionamento SQL
+- Arquitetura resiliente a reprocessamentos
+- Código pronto para escalar horizontalmente
+
+---
+
+## Possíveis Evoluções
+
+- Implementação de assertions no Dataform
+- Monitoramento com métricas customizadas
+- Dead-letter queues para eventos inválidos
+- Particionamento e clusterização no BigQuery
+- CI/CD automatizado para Cloud Run e Dataform
+
+---
+
+## Autor
+
+Projeto desenvolvido para fins de estudo e portfólio, simulando cenários reais de engenharia de dados em nuvem.
