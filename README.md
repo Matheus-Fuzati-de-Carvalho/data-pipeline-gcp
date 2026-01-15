@@ -48,31 +48,6 @@ Cloud Scheduler
 
 ---
 
-## Estrutura do Repositório
-
-data-pipeline-gcp/
-├─ cloud-run/
-│  ├─ drive-to-gcs/
-│  │  ├─ main.py
-│  │  └─ requirements.txt
-│  ├─ gcs-to-gbq/
-│  │  ├─ main.py
-│  │  └─ requirements.txt
-│  └─ dataform-runner/
-│     ├─ main.py
-│     └─ requirements.txt
-├─ dataform/
-│  ├─ dataform.json
-│  └─ definitions/
-│     ├─ stage/
-│     │  ├─ stage_ads.sqlx
-│     │  └─ stage_campanhas.sqlx
-│     └─ mart/
-│        └─ mart_marketing_performance.sqlx
-└─ README.md
-
----
-
 ## Camadas de Dados
 
 ### RAW
@@ -119,15 +94,6 @@ Tabela:
 - Serviços utilizam service accounts dedicadas
 - Princípio do menor privilégio (least privilege)
 - Serviços Cloud Run são idempotentes
-
----
-
-## Diferenciais Técnicos
-
-- Orquestração baseada em eventos
-- Uso do Dataform como motor de transformação e versionamento SQL
-- Arquitetura resiliente a reprocessamentos
-- Código pronto para escalar horizontalmente
 
 ---
 
