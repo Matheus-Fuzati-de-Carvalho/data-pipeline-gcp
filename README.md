@@ -23,8 +23,8 @@ Este projeto foi desenvolvido com foco em boas práticas de engenharia de dados 
 
 ## Arquitetura Geral
 
+<img width="956" height="564" alt="image" src="https://github.com/user-attachments/assets/a419dc17-ed18-4da2-8f4a-3598bead3185" />
 
-Fluxo principal do pipeline:
 
 Cloud Scheduler  
 → Cloud Run (Drive to GCS)  
@@ -33,12 +33,6 @@ Cloud Scheduler
 → Eventarc (BigQuery Audit Logs)  
 → Cloud Run (Dataform Runner)  
 → Dataform (Stage → Mart)
-
-Conceitos aplicados:
-- Arquitetura event-driven
-- Serviços stateless
-- Orquestração desacoplada
-- Separação clara entre camadas RAW, STAGE e MART
 
 ---
 
@@ -130,24 +124,19 @@ Tabela:
 
 ## Diferenciais Técnicos
 
-- Orquestração baseada em eventos, não em cron rígido
-- Serviços desacoplados e independentes
+- Orquestração baseada em eventos
 - Uso do Dataform como motor de transformação e versionamento SQL
 - Arquitetura resiliente a reprocessamentos
 - Código pronto para escalar horizontalmente
 
 ---
 
-## Possíveis Evoluções
+## 📬 Contato
 
-- Implementação de assertions no Dataform
-- Monitoramento com métricas customizadas
-- Dead-letter queues para eventos inválidos
-- Particionamento e clusterização no BigQuery
-- CI/CD automatizado para Cloud Run e Dataform
+Em caso de dúvidas ou sugestões, entre em contato com o mantenedor do projeto:
+
+- [LinkedIn](https://www.linkedin.com/in/matheus-fuzati-de-carvalho-6a80a11a3/)
+- [Email](mailto:fuzatimatheus@gmail.com)
 
 ---
 
-## Autor
-
-Projeto desenvolvido para fins de estudo e portfólio, simulando cenários reais de engenharia de dados em nuvem.
